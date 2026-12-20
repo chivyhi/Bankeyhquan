@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHAN CHÍ VỸ ·KEY SYSTEM</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0b1222;
+      --surface-2: #101b33;
+      --line: rgba(56, 189, 248, 0.22);
+      --text: #f1f6ff;
+      --muted: #8ea5c8;
+      --blue: #2563eb;
+      --cyan: #38bdf8;
+      --red: #ef233c;
+      --red-bright: #ff3b5c;
+      --red-deep: #7f1122;
+      --amber: #f59e0b;
+      --amber-deep: #78350f;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(255, 59, 92, 0.22), transparent 38%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* Canvas 3D nét căng theo DPR */
+    #scene3d {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(7, 12, 24, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      padding: 12px 16px;
+    }
+    .header-inner { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    .avatar {
+      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(145deg, #1d4ed8, #090e1a 75%);
+      border: 1.5px solid rgba(56, 189, 248, 0.7);
+      box-shadow: 0 4px 0 #04070f, 0 0 18px rgba(56, 189, 248, 0.35);
+      display: grid; place-items: center; font-weight: 900; font-size: 0.86rem; color: #e0f2fe;
+    }
+    .avatar-lg { width: 52px; height: 52px; font-size: 1rem; border-radius: 16px; }
+
+    .brand-3d {
+      font-size: 1.05rem; font-weight: 950; letter-spacing: 0.02em;
+      background: linear-gradient(180deg, #ffffff 0%, #93c5fd 55%, #38bdf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.25));
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Thanh 3D chuyển động qua lại */
+    .marquee-3d {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(90deg, rgba(16, 27, 51, 0.92), rgba(39, 18, 34, 0.92), rgba(16, 27, 51, 0.92));
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 9px 0;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 28px;
+      animation: pingpong3d 11s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .marquee-item {
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #e2e8f0;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+      white-space: nowrap;
+    }
+    .marquee-item b { color: #ff5470; }
+    @keyframes pingpong3d {
+      0%   { transform: translate3d(18px, 0, 0); }
+      100% { transform: translate3d(calc(-100% + 100vw - 60px), 0, 0); }
+    }
+
+    .container { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 14px 14px 56px; display: grid; gap: 14px; }
+
+    .card-3d {
+      position: relative;
+      background: linear-gradient(165deg, rgba(19, 32, 59, 0.93), rgba(8, 13, 25, 0.96));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-3d {
+      position: relative;
+      background:
+        radial-gradient(circle at 90% 12%, rgba(255, 59, 92, 0.28), transparent 48%),
+        radial-gradient(circle at 12% 92%, rgba(37, 99, 235, 0.3), transparent 52%),
+        linear-gradient(155deg, #271222 0%, #101930 52%, #070b14 100%);
+      border: 1.5px solid rgba(255, 59, 92, 0.72);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75), 0 0 36px rgba(239, 35, 60, 0.28), inset 0 1px 0 rgba(255, 190, 203, 0.28);
+      overflow: hidden;
+      animation: floatAuth 5.5s ease-in-out infinite;
+    }
+    @keyframes floatAuth {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
+    }
+    .auth-title-3d {
+      font-size: 1.04rem; font-weight: 950; color: #fff;
+      text-shadow: 0 0 16px rgba(255, 59, 92, 0.55), 0 3px 0 rgba(0, 0, 0, 0.6);
+    }
+    .auth-badge {
+      background: linear-gradient(180deg, rgba(255, 59, 92, 0.28), rgba(127, 17, 34, 0.45));
+      color: #ffd1da; border: 1px solid rgba(255, 92, 122, 0.55);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+    }
+    .auth-3d .input:focus {
+      border-color: var(--red-bright);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(255, 59, 92, 0.26);
+    }
+
+    .stack { display: grid; gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 680px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .input, textarea, select {
+      width: 100%; background: rgba(6, 10, 20, 0.9); border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 12px; color: var(--text); padding: 11px 13px; font-size: 0.92rem; outline: none;
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.6);
+    }
+    .input:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 15px; font-weight: 900; font-size: 0.9rem;
+      cursor: pointer; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(3px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 9px; }
+
+    .btn-red { background: linear-gradient(180deg, #ff5470, var(--red)); box-shadow: 0 5px 0 var(--red-deep), 0 12px 24px rgba(239, 35, 60, 0.42); }
+    .btn-blue { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 5px 0 #0f2561, 0 12px 24px rgba(37, 99, 235, 0.36); }
+    .btn-amber { background: linear-gradient(180deg, #fbbf24, var(--amber)); color: #161005; box-shadow: 0 5px 0 var(--amber-deep); }
+    .btn-dark { background: linear-gradient(180deg, #1b2b4a, #10192e); color: #e2e8f0; border: 1px solid var(--line); box-shadow: 0 4px 0 #050912; }
+
+    .account-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .account-meta { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .pill { padding: 2px 8px; border-radius: 7px; font-size: 0.72rem; font-weight: 800; }
+    .pill-member { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .pill-ctv { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-admin { background: rgba(255, 59, 92, 0.2); color: #fda4af; border: 1px solid rgba(255, 59, 92, 0.45); }
+    .uid-text { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 4px; }
+
+    .stat-3d {
+      background: linear-gradient(165deg, #14223d, #0a1120); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(186, 230, 253, 0.1);
+    }
+    .stat-lbl { font-size: 0.74rem; font-weight: 800; color: #cbd5e1; letter-spacing: 0.04em; text-transform: uppercase; }
+    .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .stat-val { font-size: 1.55rem; font-weight: 950; }
+    .c-red { color: var(--red-bright); text-shadow: 0 0 18px rgba(255, 59, 92, 0.42); }
+    .c-amber { color: #fbbf24; }
+    .c-cyan { color: var(--cyan); text-shadow: 0 0 16px rgba(56, 189, 248, 0.3); }
+
+    .subtabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); padding: 2px 4px 0; overflow-x: auto; }
+    .subtab { background: none; border: none; border-bottom: 3px solid transparent; color: #9fb3d1; font-weight: 800; font-size: 0.92rem; padding: 11px 2px; cursor: pointer; white-space: nowrap; }
+    .subtab.active { color: #fff; border-bottom-color: var(--red-bright); }
+
+    .pack {
+      background: linear-gradient(170deg, #13213c, #0b1324); border: 1.5px solid var(--line); border-radius: 16px;
+      padding: 16px 12px; text-align: center; cursor: pointer; box-shadow: 0 6px 0 #050914, 0 14px 24px rgba(0, 0, 0, 0.48);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .pack:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.55); }
+    .pack.active { background: linear-gradient(170deg, #1d3561, #10203d); border-color: var(--cyan); transform: translateY(-3px); }
+    .pack-title { font-weight: 900; font-size: 0.96rem; }
+    .pack-price { font-weight: 950; font-size: 1.2rem; color: var(--cyan); margin-top: 5px; }
+    .pack-stock { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .qty-box { display: grid; grid-template-columns: 58px 1fr 58px; gap: 10px; }
+    .qty-btn { background: #162440; border: 1px solid var(--line); border-radius: 12px; color: #fff; font-size: 1.35rem; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #060a14; }
+    .qty-display { background: #070c17; border: 1px solid var(--line); border-radius: 12px; display: grid; place-items: center; font-weight: 950; font-size: 1.12rem; }
+
+    .ctv-box-3d {
+      background: linear-gradient(160deg, #241b1e, #0d1526 65%); border: 1.5px solid rgba(245, 158, 11, 0.6);
+      border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.56);
+    }
+    .ctv-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ctv-badge { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.5); color: #fcd34d; padding: 4px 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; }
+
+    .note-box { background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 11px 14px; font-size: 0.88rem; color: #dbeafe; }
+    .keys-wrap { display: none; gap: 8px; }
+    .keys-box {
+      background: #060a14; border: 1.5px solid rgba(255, 59, 92, 0.62); border-radius: 12px; padding: 13px;
+      font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; user-select: all;
+    }
+
+    .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); margin-top: 8px; }
+    .adm-nav { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .adm-nav-btn { background: #121e36; color: #cbd5e1; border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; font-size: 0.83rem; font-weight: 800; cursor: pointer; }
+    .adm-nav-btn.active { background: rgba(255, 59, 92, 0.2); border-color: var(--red-bright); color: #fda4af; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c0f1b;
+      border: 1.5px solid var(--red-bright); color: #ffe4e6; padding: 12px 18px; border-radius: 12px;
+      font-weight: 900; font-size: 0.88rem; display: none; z-index: 99;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track, .auth-3d { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene3d"></canvas>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <span id="headerAvatar" class="avatar">CV</span>
+        <div style="min-width:0;">
+          <div class="brand-3d">PHAN CHÍ VỸ · CHIVY KEY</div>
+          <div class="header-sub">chivy_ctv thue lm wed 30k
+liên hệ 0974165214</div>
+        </div>
+      </div>
+      <span id="headerBal" class="c-red" style="font-weight:950; font-size:0.95rem;">0đ</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="marquee-3d">
+      <div class="marquee-track">
+        <span class="marquee-item">⚡ <b>CHIVY 3D</b> · KEY KHÁCH 750Đ · CTV 600Đ · ĐUA TUẦN TOP 1 +2.000Đ</span>
+        <span class="marquee-item">🛡️ TÁCH KHO RIÊNG · CHỐNG TRÙNG ĐƠN · CẬP NHẬT REALTIME</span>
+      </div>
+    </div>
+
+    <div id="shopView" class="stack">
+      <section id="authCard" class="auth-3d stack tilt-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:11px;">
+            <span id="authAvatar" class="avatar">CV</span>
+            <span class="auth-title-3d">⚡ Đăng nhập / Đăng ký 3D</span>
+          </div>
+          <span class="auth-badge">@chivy_v1</span>
+        </div>
+        <input id="authUser" class="input" placeholder="Tên tài khoản (vd: chivy)" autocomplete="username" oninput="syncAvatar()" />
+        <input id="authPass" class="input" type="password" placeholder="Mật khẩu (>= 6 ký tự)" autocomplete="current-password" />
+        <div class="grid-2">
+          <button class="btn btn-blue" onclick="login()">Đăng nhập</button>
+          <button class="btn btn-red" onclick="registerUser()">Đăng ký</button>
+        </div>
+        <div class="note-box">Liên hệ <b>Admin Chí Vỹ</b> để nạp số dư, nâng quyền CTV và lấy key nhanh.</div>
+      </section>
+
+      <section id="sessionCard" class="card-3d tilt-card" style="display:none;">
+        <div class="account-bar">
+          <div class="account-meta">
+            <span id="sessionAvatar" class="avatar avatar-lg">CV</span>
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong id="meUser" style="font-size:1.08rem;"></strong>
+                <div id="mePills" class="pills"></div>
+              </div>
+              <div id="meUid" class="uid-text">UID: chivy-v1</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-red btn-sm" onclick="toast('Liên hệ Admin Chí Vỹ để nạp tiền')">+ Nạp Tiền</button>
+            <button id="btnEnterAdmin" class="btn btn-blue btn-sm" style="display:none;" onclick="switchView('admin')">🛡️ Quản Trị</button>
+            <button class="btn btn-dark btn-sm" onclick="logout()">🚪 Đăng Xuất</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="stat-3d tilt-card">
+          <div class="stat-lbl">💰 SỐ DƯ KHẢ DỤNG</div>
+          <div class="stat-row">
+            <span id="balVal" class="stat-val c-red">0đ</span>
+            <button class="btn btn-dark btn-sm" onclick="toast('Liên hệ Admin Chí Vỹ để nạp tiền')">+ Nạp</button>
+          </div>
+        </div>
+        <div class="stat-3d tilt-card">
+          <div class="stat-lbl">🛍️ TỔNG TIỀN ĐÃ MUA</div>
+          <div class="stat-row"><span id="spentVal" class="stat-val c-amber">0đ</span></div>
+        </div>
+        <div class="stat-3d tilt-card">
+          <div class="stat-lbl">🔑 TỔNG KEY ĐÃ MUA</div>
+          <div class="stat-row"><span id="keysBoughtVal" class="stat-val c-red">0</span></div>
+        </div>
+        <div class="stat-3d tilt-card">
+          <div class="stat-lbl">💳 TỔNG TIỀN ĐÃ NẠP</div>
+          <div class="stat-row"><span id="depVal" class="stat-val c-cyan">0đ</span></div>
+        </div>
+      </section>
+
+      <div class="subtabs">
+        <button class="subtab active" onclick="setShopTab('buy', this)">⚡ Mua Key Mới</button>
+        <button class="subtab" onclick="setShopTab('mykeys', this)">💼 Danh Sách Key Của Tôi</button>
+        <button class="subtab" onclick="setShopTab('history', this)">🕒 Lịch Sử Biến Động</button>
+        <button class="subtab" onclick="setShopTab('top', this)">🏆 Top Đua Tuần</button>
+      </div>
+
+      <div id="shopTabBuy" class="stack">
+        <section class="card-3d tilt-card stack">
+          <strong style="font-size:1.06rem;">⚡ Mua Mã Key Tự Động · CHIVY 3D</strong>
+          <div style="font-size:0.84rem; color:var(--muted);">1. Chọn Gói Key (tách kho riêng):</div>
+          <div class="grid-3">
+            <div class="pack active" data-type="guest" onclick="selectType('guest', this)">
+              <div class="pack-title">Key khách</div>
+              <div id="priceGuest" class="pack-price">750đ</div>
+              <div class="pack-stock">Còn: <span id="stockGuest">0</span> key</div>
+            </div>
+            <div class="pack" data-type="day1" onclick="selectType('day1', this)">
+              <div class="pack-title">Key 1 ngày</div>
+              <div id="priceDay1" class="pack-price">10.000đ</div>
+              <div class="pack-stock">Còn: <span id="stockDay1">0</span> key</div>
+            </div>
+            <div class="pack" data-type="ctv" onclick="selectType('ctv', this)">
+              <div class="pack-title">Key CTV</div>
+              <div id="priceCtv" class="pack-price" style="color:#fbbf24;">600đ</div>
+              <div class="pack-stock">Còn: <span id="stockCtv">0</span> key</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.84rem; color:var(--muted);">2. Số Lượng Key Muốn Mua:</div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="stepQty(-1)">-</button>
+            <div id="qtyText" class="qty-display">1</div>
+            <button class="qty-btn" onclick="stepQty(1)">+</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--muted);">Thanh toán: <b id="typeLbl" style="color:#fff;">Key khách</b> x <span id="qtyLbl">1</span></span>
+            <strong id="payTotal" class="c-cyan" style="font-size:1.25rem;">750đ</strong>
+          </div>
+
+          <button id="btnBuy" class="btn btn-red" onclick="buyKeys()">⚡ Mua Key Ngay</button>
+
+          <div id="boughtWrap" class="keys-wrap">
+            <button class="btn btn-blue btn-sm" onclick="copyAllKeys('bought')">Sao chép tất cả</button>
+            <div id="boughtOut" class="keys-box" style="display:block;"></div>
+          </div>
+        </section>
+
+        <section class="ctv-box-3d tilt-card">
+          <div class="ctv-top">
+            <strong style="color:#fbbf24; font-size:1.02rem;">★ Mua Key CTV (600đ/key)</strong>
+            <span class="ctv-badge">Kho CTV: <span id="ctvStockBadge">0</span> key</span>
+          </div>
+          <div style="font-size:0.85rem; color:#cbd5e1;">
+            Chỉ tài khoản CTV mới mua được · Thành tiền: <b id="ctvTotalPreview" style="color:#fbbf24;">600đ</b>
+          </div>
+          <input id="ctvQtyInput" class="input" type="number" min="1" max="500" value="1" oninput="renderCtvPreview()" />
+          <button id="btnBuyCtv" class="btn btn-amber" onclick="buyCtvKeys()">Mua Key CTV (600đ/key)</button>
+        </section>
+      </div>
+
+      <section id="shopTabMyKeys" class="card-3d stack" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>💼 Danh Sách Key Của Tôi</strong>
+          <button class="btn btn-red btn-sm" onclick="copyAllKeys('mine')">Sao chép tất cả</button>
+        </div>
+        <div id="myKeysBox" class="keys-box" style="display:block;">Chưa có key.</div>
+      </section>
+
+      <section id="shopTabHistory" class="card-3d stack" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>🕒 Lịch Sử Biến Động Số Dư</strong>
+          <button class="btn btn-dark btn-sm" onclick="loadBalanceHistory()">Tải lại</button>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>THỜI GIAN</th><th>BIẾN ĐỘNG</th><th>GHI CHÚ</th></tr></thead>
+            <tbody id="myHistoryBody"><tr><td colspan="3" style="color:var(--muted);">Đăng nhập để xem lịch sử.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="shopTabTop" class="card-3d stack" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>🏆 Top Đua Tuần (Top 1 thưởng 2.000đ)</strong>
+          <button class="btn btn-dark btn-sm" onclick="loadLeaderboard()">Tải lại</button>
+        </div>
+        <div id="lbTimer" style="color:#fbbf24; font-size:0.86rem; font-weight:800;">Reset sau: --:--:--</div>
+        <div id="lbRows">Đang tải...</div>
+        <div id="prevTop" style="color:var(--muted); font-size:0.82rem;"></div>
+      </section>
+    </div>
+
+    <div id="adminView" class="card-3d stack" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:1.08rem;">🛡️ Trang Quản Trị Admin · CHIVY</strong>
+          <div style="font-size:0.8rem; color:var(--muted);">Nâng CTV, cộng/trừ số dư, lịch sử biến động &amp; kho key</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-amber btn-sm" onclick="adminWeeklyReset()">🏆 Reset Tuần (+2k)</button>
+          <button class="btn btn-dark btn-sm" onclick="switchView('shop')">← Về trang mua</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="stat-3d"><div class="stat-lbl">👥 Thành viên</div><div id="admUsersCnt" class="stat-val c-cyan">0</div></div>
+        <div class="stat-3d"><div class="stat-lbl">💰 Doanh thu</div><div id="admRevenue" class="stat-val c-amber">0 đ</div></div>
+        <div class="stat-3d"><div class="stat-lbl">🔑 Key đã bán</div><div id="admSold" class="stat-val c-red">0</div></div>
+        <div class="stat-3d"><div class="stat-lbl">💳 Tổng nạp</div><div id="admDeposited" class="stat-val c-cyan">0 đ</div></div>
+      </div>
+
+      <div class="adm-nav">
+        <button class="adm-nav-btn active" onclick="setAdminTab('members', this)">👥 Thành Viên</button>
+        <button class="adm-nav-btn" onclick="setAdminTab('stock', this)">⚙ Kho Key</button>
+      </div>
+
+      <section id="admTabMembers" class="stack">
+        <div class="grid-3">
+          <input id="admTargetUser" class="input" placeholder="Tài khoản" />
+          <input id="admAmount" class="input" type="number" placeholder="Số tiền (+/-)" />
+          <input id="admNote" class="input" placeholder="Ghi chú" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-blue btn-sm" onclick="adminBalance(1)">+ Cộng</button>
+          <button class="btn btn-red btn-sm" onclick="adminBalance(-1)">- Trừ</button>
+          <input id="admSearch" class="input" style="max-width:260px;" placeholder="Tìm tài khoản..." oninput="renderAdminMembers()" />
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>TÀI KHOẢN</th><th>QUYỀN</th><th>SỐ DƯ</th><th>ĐÃ NẠP</th><th>ĐÃ MUA</th><th>THAO TÁC</th></tr></thead>
+            <tbody id="admMembersBody"></tbody>
+          </table>
+        </div>
+        <div id="admUserKeysBox" class="keys-box" style="display:none;"></div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>THỜI GIAN</th><th>TÀI KHOẢN</th><th>SỐ TIỀN</th><th>GHI CHÚ</th></tr></thead>
+            <tbody id="admLogsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="admTabStock" class="stack" style="display:none;">
+        <select id="admStockType" class="input" onchange="adminLoadKeys()">
+          <option value="guest">Key khách (guest)</option>
+          <option value="ctv">Key CTV (ctv)</option>
+          <option value="day1">Key 1 ngày (day1)</option>
+        </select>
+        <textarea id="admKeysText" class="input" rows="5" placeholder="Mỗi dòng 1 key"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-blue btn-sm" onclick="adminAddKeys()">Thêm Key</button>
+          <button class="btn btn-dark btn-sm" onclick="adminLoadKeys()">Tải kho</button>
+          <button class="btn btn-red btn-sm" onclick="adminClearKeys()">Xóa kho loại này</button>
+        </div>
+        <div id="admKeysPreview" class="keys-box" style="display:block;">Đang tải...</div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_BASE = "https://divine-night-41e2mup.phanchivy260k.workers.dev";
+    const STORAGE_TOKEN_KEY = "chivy_v1_token";
+    const STORAGE_ADMIN_KEY = "chivy_v1_adminAuth";
+    const TYPE_LABELS = { guest: "Key khách", ctv: "Key CTV", day1: "Key 1 ngày" };
+
+    let token = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
+    let adminAuth = JSON.parse(localStorage.getItem(STORAGE_ADMIN_KEY) || "null");
+    let me = null, selectedType = "guest", qty = 1, lbResetAt = 0;
+    let prices = { guest: 750, ctv: 600, day1: 10000 };
+    let stocks = { guest: 0, ctv: 0, day1: 0 };
+    let admUsers = [], admLogs = [], lastBoughtKeys = [], myHistoryKeys = [];
+
+    function initials(name) {
+      const clean = String(name || "").trim().toLowerCase();
+      if (!clean || clean === "chivy" || clean === "phanchivy") return "CV";
+      return clean.slice(0, 2).toUpperCase();
+    }
+    function syncAvatar() {
+      const label = initials(me?.username || document.getElementById("authUser")?.value || "chivy");
+      ["headerAvatar", "authAvatar", "sessionAvatar"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window._tt); window._tt = setTimeout(() => (el.style.display = "none"), 2800);
+    }
+    function fmt(n) { return `${Number(n || 0).toLocaleString("vi-VN")} đ`; }
+    function fmtShop(n) { return `${Number(n || 0).toLocaleString("vi-VN")}đ`; }
+    function canBuyCtv() { return !!(me && (me.is_ctv || me.role === "admin")); }
+
+    function copyAllKeys(mode) {
+      const text = mode === "bought" ? lastBoughtKeys.join("\n") : myHistoryKeys.join("\n");
+      if (!text) return toast("Chưa có key để sao chép");
+      navigator.clipboard?.writeText(text);
+      toast("Đã sao chép tất cả");
+    }
+
+    function setShopTab(tab, btn) {
+      document.querySelectorAll(".subtab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("shopTabBuy").style.display = tab === "buy" ? "grid" : "none";
+      document.getElementById("shopTabMyKeys").style.display = tab === "mykeys" ? "grid" : "none";
+      document.getElementById("shopTabHistory").style.display = tab === "history" ? "grid" : "none";
+      document.getElementById("shopTabTop").style.display = tab === "top" ? "grid" : "none";
+      if (tab === "top") loadLeaderboard();
+      if (tab === "mykeys") loadMe();
+      if (tab === "history") loadBalanceHistory();
+    }
+
+    function setAdminTab(tab, btn) {
+      document.querySelectorAll(".adm-nav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("admTabMembers").style.display = tab === "members" ? "grid" : "none";
+      document.getElementById("admTabStock").style.display = tab === "stock" ? "grid" : "none";
+      if (tab === "stock") adminLoadKeys();
+    }
+
+    function switchView(view) {
+      const isAdmin = view === "admin" && me?.role === "admin" && adminAuth;
+      document.getElementById("shopView").style.display = isAdmin ? "none" : "grid";
+      document.getElementById("adminView").style.display = isAdmin ? "grid" : "none";
+      if (isAdmin) refreshAdmin();
+    }
+
+    function selectType(type, el) {
+      selectedType = type;
+      document.querySelectorAll(".pack").forEach((p) => p.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderQty();
+    }
+    function stepQty(d) { qty = Math.max(1, Math.min(500, qty + d)); renderQty(); }
+
+    function renderCtvPreview() {
+      const n = Math.max(1, Math.min(500, Math.floor(Number(document.getElementById("ctvQtyInput").value) || 1)));
+      document.getElementById("ctvTotalPreview").textContent = fmtShop(n * Number(prices.ctv || 600));
+      document.getElementById("btnBuyCtv").disabled = !canBuyCtv();
+    }
+
+    function renderQty() {
+      const unit = Number(prices[selectedType] || 750);
+      document.getElementById("btnBuy").disabled = selectedType === "ctv" && !canBuyCtv();
+      document.getElementById("qtyText").textContent = qty;
+      document.getElementById("qtyLbl").textContent = qty;
+      document.getElementById("typeLbl").textContent = TYPE_LABELS[selectedType] || selectedType;
+      document.getElementById("payTotal").textContent = fmtShop(qty * unit);
+      renderCtvPreview();
+    }
+
+    function renderMyHistory(user) {
+      const hist = Array.isArray(user?.key_history) ? user.key_history : [];
+      myHistoryKeys = hist.flatMap((h) => h.keys || []);
+      document.getElementById("myKeysBox").textContent = myHistoryKeys.length ? myHistoryKeys.join("\n") : "Chưa có key.";
+    }
+
+    function renderMe() {
+      syncAvatar();
+      if (!me) {
+        document.getElementById("headerBal").textContent = "0đ";
+        document.getElementById("authCard").style.display = "grid";
+        document.getElementById("sessionCard").style.display = "none";
+        document.getElementById("balVal").textContent = "0đ";
+        document.getElementById("spentVal").textContent = "0đ";
+        document.getElementById("keysBoughtVal").textContent = "0";
+        document.getElementById("depVal").textContent = "0đ";
+        renderMyHistory(null); renderQty(); return;
+      }
+      document.getElementById("authCard").style.display = "none";
+      document.getElementById("sessionCard").style.display = "grid";
+      document.getElementById("meUser").textContent = me.username;
+      document.getElementById("meUid").textContent = `UID: chivy-v1-${me.username}`;
+      document.getElementById("mePills").innerHTML = [
+        `<span class="pill pill-member">Thành viên</span>`,
+        me.is_ctv ? `<span class="pill pill-ctv">CTV</span>` : "",
+        me.role === "admin" ? `<span class="pill pill-admin">Admin</span>` : "",
+      ].join("");
+      document.getElementById("btnEnterAdmin").style.display = (me.role === "admin" && adminAuth) ? "inline-flex" : "none";
+      document.getElementById("balVal").textContent = fmtShop(me.balance);
+      document.getElementById("headerBal").textContent = fmtShop(me.balance);
+      document.getElementById("spentVal").textContent = fmtShop(me.total_spent);
+      document.getElementById("keysBoughtVal").textContent = me.keys_bought || 0;
+      document.getElementById("depVal").textContent = fmtShop(me.total_deposited);
+      renderMyHistory(me); renderQty();
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (adminAuth) { headers["X-Admin-User"] = adminAuth.username; headers["X-Admin-Pass"] = adminAuth.password; }
+      const res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function applyStockData(d) {
+      if (d.prices) prices = { ...prices, ...d.prices };
+      if (d.stocks) stocks = { ...stocks, ...d.stocks };
+      document.getElementById("priceGuest").textContent = fmtShop(prices.guest);
+      document.getElementById("priceCtv").textContent = fmtShop(prices.ctv);
+      document.getElementById("priceDay1").textContent = fmtShop(prices.day1);
+      document.getElementById("stockGuest").textContent = stocks.guest ?? 0;
+      document.getElementById("stockCtv").textContent = stocks.ctv ?? 0;
+      document.getElementById("ctvStockBadge").textContent = stocks.ctv ?? 0;
+      document.getElementById("stockDay1").textContent = stocks.day1 ?? 0;
+      document.getElementById("btnBuyCtv").textContent = `Mua Key CTV (${fmtShop(prices.ctv)}/key)`;
+      renderQty();
+    }
+
+    async function loadStock() { try { applyStockData(await api("/api/stock")); } catch (_) {} }
+
+    async function loadBalanceHistory() {
+      if (!token) return;
+      try {
+        const d = await api("/api/balance-history");
+        const rows = d.history || [];
+        document.getElementById("myHistoryBody").innerHTML = rows.length
+          ? rows.map((r) => `<tr><td>${r.time}</td><td style="color:${Number(r.amount)>=0?"#ff3b5c":"#38bdf8"};font-weight:800;">${Number(r.amount)>=0?"+":""}${fmtShop(r.amount)}</td><td>${r.note||""}</td></tr>`).join("")
+          : `<tr><td colspan="3" style="color:var(--muted);">Chưa có biến động số dư.</td></tr>`;
+      } catch (e) { toast(e.message); }
+    }
+
+    function renderTimer() {
+      const el = document.getElementById("lbTimer");
+      if (!el || !lbResetAt) return;
+      const diff = Math.max(0, lbResetAt - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `Đua tuần (reset Thứ 2 00:00 GMT+7): ${d}d ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const d = await api("/api/leaderboard");
+        lbResetAt = Number(d.resetAt || 0); renderTimer();
+        const list = d.leaderboard || [];
+        document.getElementById("lbRows").innerHTML = list.length
+          ? list.map((x, i) => `<div class="lb-row"><span>#${i+1} <b>${x.username}</b></span><b class="c-cyan">${fmtShop(x.total)}</b></div>`).join("")
+          : `<div style="color:var(--muted);margin-top:8px;">Chưa có dữ liệu tuần này.</div>`;
+        const prev = d.prevWeek?.top1;
+        document.getElementById("prevTop").textContent = prev ? `Tuần trước (${d.prevWeek.cycleId}): Top 1 ${prev} (+${fmtShop(d.prevWeek.reward || 2000)})` : "";
+      } catch (_) {}
+    }
+
+    async function loadMe() {
+      if (!token) return renderMe();
+      try { me = (await api("/api/me")).user; } catch (_) { token = ""; localStorage.removeItem(STORAGE_TOKEN_KEY); me = null; }
+      renderMe();
+    }
+
+    async function login() {
+      try {
+        const username = document.getElementById("authUser").value.trim();
+        const password = document.getElementById("authPass").value;
+        const d = await api("/api/login", { method: "POST", body: JSON.stringify({ username, password }) });
+        token = d.user.username; localStorage.setItem(STORAGE_TOKEN_KEY, token); me = d.user;
+        if (d.adminAuth) { adminAuth = d.adminAuth; localStorage.setItem(STORAGE_ADMIN_KEY, JSON.stringify(adminAuth)); }
+        renderMe(); loadBalanceHistory(); toast("Đăng nhập thành công");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function registerUser() {
+      try {
+        const username = document.getElementById("authUser").value.trim();
+        const password = document.getElementById("authPass").value;
+        const d = await api("/api/register", { method: "POST", body: JSON.stringify({ username, password }) });
+        token = d.user.username; localStorage.setItem(STORAGE_TOKEN_KEY, token); me = d.user;
+        renderMe(); loadBalanceHistory(); toast("Đăng ký thành công");
+      } catch (e) { toast(e.message); }
+    }
+
+    function logout() {
+      token = ""; adminAuth = null; me = null;
+      localStorage.removeItem(STORAGE_TOKEN_KEY); localStorage.removeItem(STORAGE_ADMIN_KEY);
+      switchView("shop"); renderMe();
+    }
+
+    async function executeBuy(keyType, quantity) {
+      if (!me) return toast("Vui lòng đăng nhập");
+      if (keyType === "ctv" && !canBuyCtv()) return toast("Chỉ tài khoản CTV mới mua được Key CTV");
+      try {
+        const requestId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const d = await api("/api/buy", { method: "POST", body: JSON.stringify({ quantity, keyType, requestId }) });
+        me.balance = d.balance; me.total_spent = d.total_spent; me.keys_bought = d.keys_bought; me.key_history = d.key_history;
+        lastBoughtKeys = d.keys || [];
+        document.getElementById("boughtWrap").style.display = "grid";
+        document.getElementById("boughtOut").textContent = lastBoughtKeys.join("\n");
+        applyStockData(d); renderMe(); loadLeaderboard(); loadBalanceHistory();
+        toast("Mua key thành công");
+      } catch (e) { toast(e.message); }
+    }
+
+    function buyKeys() { executeBuy(selectedType, qty); }
+    function buyCtvKeys() {
+      const n = Math.max(1, Math.min(500, Math.floor(Number(document.getElementById("ctvQtyInput").value) || 1)));
+      executeBuy("ctv", n);
+    }
+
+    async function refreshAdmin() {
+      try {
+        const d = await api("/api/admin/users");
+        admUsers = d.users || []; admLogs = d.logs || [];
+        const s = d.stats || {};
+        document.getElementById("admUsersCnt").textContent = s.users || 0;
+        document.getElementById("admRevenue").textContent = fmt(s.revenue);
+        document.getElementById("admSold").textContent = s.sold || 0;
+        document.getElementById("admDeposited").textContent = fmt(s.deposited);
+        renderAdminMembers(); renderAdminLogs();
+      } catch (e) { toast(e.message); }
+    }
+
+    function renderAdminMembers() {
+      const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
+      const rows = admUsers.filter((u) => !q || u.username.toLowerCase().includes(q));
+      document.getElementById("admMembersBody").innerHTML = rows.map((u) => {
+        const role = u.role === "admin" ? `<span class="pill pill-admin">Admin</span>` : `<span class="pill pill-member">Member</span>`;
+        const ctv = u.is_ctv ? `<span class="pill pill-ctv">CTV</span>` : "";
+        const btns = u.role === "admin" ? "" : `
+          <button class="btn btn-dark btn-sm" onclick="document.getElementById('admTargetUser').value='${u.username}'">Nạp</button>
+          <button class="btn btn-amber btn-sm" onclick="adminToggleCtv('${u.username}', ${!u.is_ctv})">${u.is_ctv ? "Hủy CTV" : "Nâng CTV"}</button>
+          <button class="btn btn-dark btn-sm" onclick="showUserKeys('${u.username}')">Key</button>
+          <button class="btn btn-dark btn-sm" onclick="adminToggleLock('${u.username}')">${u.locked ? "Mở" : "Khóa"}</button>
+        `;
+        return `<tr><td><b>${u.username}</b></td><td>${role} ${ctv}</td><td class="c-red" style="font-weight:800;">${fmt(u.balance)}</td><td>${fmt(u.total_deposited)}</td><td>${fmt(u.total_spent)}</td><td style="display:flex;gap:6px;">${btns}</td></tr>`;
+      }).join("");
+    }
+
+    function showUserKeys(username) {
+      const u = admUsers.find((x) => x.username === username);
+      const keys = (u?.key_history || []).flatMap((h) => h.keys || []);
+      const box = document.getElementById("admUserKeysBox");
+      box.style.display = "block";
+      box.textContent = keys.length ? `Key của ${username} (MK: ${u.password || ""}):\n` + keys.join("\n") : `${username} chưa mua key.`;
+    }
+
+    function renderAdminLogs() {
+      document.getElementById("admLogsBody").innerHTML = admLogs.slice(0, 40).map((l) => `
+        <tr><td>${l.time}</td><td>${l.username}</td><td style="color:${Number(l.amount)>=0?"#ff3b5c":"#38bdf8"};font-weight:800;">${Number(l.amount)>=0?"+":""}${fmt(l.amount)}</td><td>${l.note||""}</td></tr>
+      `).join("");
+    }
+
+    async function adminToggleCtv(username, isCtv) {
+      try { await api("/api/admin/ctv", { method: "POST", body: JSON.stringify({ username, is_ctv: isCtv }) }); toast(isCtv ? `Đã nâng CTV ${username}` : `Đã hủy CTV ${username}`); refreshAdmin(); } catch (e) { toast(e.message); }
+    }
+
+    async function adminBalance(sign) {
+      try {
+        const username = document.getElementById("admTargetUser").value.trim();
+        let amount = Number(document.getElementById("admAmount").value);
+        if (!username || !Number.isFinite(amount) || amount === 0) return toast("Nhập tài khoản và số tiền");
+        amount = sign > 0 ? Math.abs(amount) : -Math.abs(amount);
+        const note = document.getElementById("admNote").value.trim();
+        await api("/api/admin/balance", { method: "POST", body: JSON.stringify({ username, amount, note }) });
+        toast("Đã cập nhật số dư"); refreshAdmin();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function adminWeeklyReset() {
+      if (!confirm("Chốt Top 1 (+2.000đ) và reset tuần?")) return;
+      try { const d = await api("/api/admin/weekly-reset", { method: "POST", body: "{}" }); toast(d.top1 ? `Top 1 ${d.top1} +2.000đ` : "Đã reset"); refreshAdmin(); loadLeaderboard(); } catch (e) { toast(e.message); }
+    }
+
+    async function adminToggleLock(username) {
+      try { const d = await api("/api/admin/lock", { method: "POST", body: JSON.stringify({ username }) }); toast(d.locked ? `Đã khóa ${username}` : `Đã mở ${username}`); refreshAdmin(); } catch (e) { toast(e.message); }
+    }
+
+    async function adminLoadKeys() {
+      const keyType = document.getElementById("admStockType").value;
+      try {
+        const d = await api(`/api/admin/keys?type=${encodeURIComponent(keyType)}`);
+        if (d.stocks) applyStockData({ stocks: d.stocks });
+        document.getElementById("admKeysPreview").textContent = (d.keys || []).length ? d.keys.join("\n") : `Kho ${keyType} đang trống.`;
+      } catch (e) { toast(e.message); }
+    }
+
+    async function adminAddKeys() {
+      const keyType = document.getElementById("admStockType").value;
+      const keys = document.getElementById("admKeysText").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      try {
+        const d = await api("/api/admin/keys", { method: "POST", body: JSON.stringify({ keyType, keys }) });
+        document.getElementById("admKeysText").value = "";
+        if (d.stocks) applyStockData({ stocks: d.stocks });
+        toast(`Đã thêm ${d.added} key vào ${keyType}`); adminLoadKeys();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function adminClearKeys() {
+      const keyType = document.getElementById("admStockType").value;
+      if (!confirm(`Xóa toàn bộ kho ${keyType}?`)) return;
+      try {
+        const d = await api("/api/admin/keys/delete", { method: "POST", body: JSON.stringify({ keyType, clearAll: true }) });
+        if (d.stocks) applyStockData({ stocks: d.stocks });
+        toast(`Đã xóa kho ${keyType}`); adminLoadKeys();
+      } catch (e) { toast(e.message); }
+    }
+
+    // Canvas 3D lưới + hạt trượt qua lại nét căng (HiDPI)
+    (function initScene3d() {
+      const canvas = document.getElementById("scene3d");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let w = 0, h = 0, dpr = 1;
+
+      const dots = Array.from({ length: 34 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.35 + Math.random() * 0.9,
+        vx: (Math.random() - 0.5) * 0.00045,
+        vy: (Math.random() - 0.5) * 0.00025,
+        red: i % 4 === 0,
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw(t) {
+        ctx.clearRect(0, 0, w, h);
+        const sway = reduced ? 0 : Math.sin(t * 0.0009) * 34;
+
+        // Lưới phối cảnh 3D trượt qua lại
+        ctx.save();
+        ctx.lineWidth = 1;
+        const horizon = h * 0.58;
+        for (let i = -9; i <= 9; i++) {
+          const topX = w * 0.5 + i * 38 + sway * 0.45;
+          const botX = w * 0.5 + i * 135 + sway;
+          ctx.strokeStyle = i === 0 ? "rgba(255, 59, 92, 0.22)" : "rgba(56, 189, 248, 0.11)";
+          ctx.beginPath();
+          ctx.moveTo(topX, horizon);
+          ctx.lineTo(botX, h + 20);
+          ctx.stroke();
+        }
+        const offset = reduced ? 0 : ((t * 0.03) % 44);
+        for (let r = 0; r < 8; r++) {
+          const p = (r * 44 + offset) / (h - horizon + 90);
+          const y = horizon + p * p * (h - horizon + 60);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.05 + p * 0.14).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Hạt sáng 3D
+        for (const d of dots) {
+          if (!reduced) {
+            d.x += d.vx + Math.sin(t * 0.001 + d.z * 6) * 0.00018;
+            d.y += d.vy;
+            if (d.x < 0.02 || d.x > 0.98) d.vx *= -1;
+            if (d.y < 0.05 || d.y > 0.92) d.vy *= -1;
+          }
+          const px = d.x * w + sway * 0.35 * d.z;
+          const py = d.y * h;
+          const radius = 1.6 * d.z;
+          ctx.fillStyle = d.red ? "rgba(255, 59, 92, 0.72)" : "rgba(56, 189, 248, 0.65)";
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (!reduced) requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(draw);
+    })();
+
+    if (window.matchMedia("(hover: hover)").matches) {
+      document.querySelectorAll(".tilt-card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 5.5).toFixed(2)}deg)`;
+        });
+        card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+      });
+    }
+
+    syncAvatar(); loadStock(); loadLeaderboard(); loadMe().then(loadBalanceHistory); setInterval(renderTimer, 1000);
+  </script>
+</body>
+</html>
