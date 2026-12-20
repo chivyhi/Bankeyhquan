@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PHAN CHÍ VỸ ·KEY SYSTEM</title>
+  <title>PHAN CHÍ VỸ · CHIVY 3D KEY SYSTEM</title>
   <style>
     :root {
       --bg: #050811;
@@ -34,7 +34,6 @@
       overflow-x: hidden;
     }
 
-    /* Canvas 3D nét căng theo DPR */
     #scene3d {
       position: fixed;
       inset: 0;
@@ -73,7 +72,6 @@
     }
     .header-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Thanh 3D chuyển động qua lại */
     .marquee-3d {
       position: relative;
       overflow: hidden;
@@ -116,6 +114,29 @@
       transform-style: preserve-3d;
       transition: transform 0.18s ease, box-shadow 0.2s ease;
     }
+
+    .notice-3d {
+      position: relative;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.22), transparent 48%),
+        radial-gradient(circle at 92% 85%, rgba(255, 59, 92, 0.18), transparent 48%),
+        linear-gradient(160deg, #10203d 0%, #091122 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(186, 230, 253, 0.18);
+    }
+    .notice-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      cursor: pointer; user-select: none;
+    }
+    .notice-tag {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+    }
+    .notice-desc { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
 
     .auth-3d {
       position: relative;
@@ -161,6 +182,7 @@
     .input:focus, textarea:focus, select:focus { border-color: var(--cyan); }
 
     .btn {
+      text-decoration: none;
       border: none; border-radius: 12px; padding: 11px 15px; font-weight: 900; font-size: 0.9rem;
       cursor: pointer; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
@@ -254,9 +276,8 @@
       <div class="brand-wrap">
         <span id="headerAvatar" class="avatar">CV</span>
         <div style="min-width:0;">
-          <div class="brand-3d">PHAN CHÍ VỸ · CHIVY KEY</div>
-          <div class="header-sub">chivy_ctv thue lm wed 30k
-liên hệ 0974165214</div>
+          <div class="brand-3d">PHAN CHÍ VỸ · CHIVY 3D KEY</div>
+          <div class="header-sub">chivy_ctv · lien he 0974165214 </div>
         </div>
       </div>
       <span id="headerBal" class="c-red" style="font-weight:950; font-size:0.95rem;">0đ</span>
@@ -266,19 +287,47 @@ liên hệ 0974165214</div>
   <main class="container">
     <div class="marquee-3d">
       <div class="marquee-track">
-        <span class="marquee-item">⚡ <b>CHIVY 3D</b> · KEY KHÁCH 750Đ · CTV 600Đ · ĐUA TUẦN TOP 1 +2.000Đ</span>
+        <span class="marquee-item">⚡ <b>CHIVY 3D</b> · KEY KHÁCH 750Đ · CTV 600Đ · ĐUA TUẦN TOP 1 +2000Đ</span>
         <span class="marquee-item">🛡️ TÁCH KHO RIÊNG · CHỐNG TRÙNG ĐƠN · CẬP NHẬT REALTIME</span>
       </div>
     </div>
 
     <div id="shopView" class="stack">
+      <section id="zaloNoticeCard" class="notice-3d tilt-card">
+        <div class="notice-head" onclick="toggleZaloNotice()">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:1rem;">📢 Thông Báo &amp; Group Zalo</strong>
+            <span class="notice-tag">Click 1 lần vào ngay</span>
+          </div>
+          <span id="zaloToggleIcon" class="btn btn-dark btn-sm" style="padding:4px 10px;">▼ Mở</span>
+        </div>
+
+        <div id="zaloNoticeBody" class="stack" style="display:none; margin-top:12px;">
+          <div class="notice-desc">
+            Cập nhật key mới, nạp số dư và hỗ trợ CTV nhanh nhất tại 2 nhóm Zalo chính thức của <b>CHIVY -Hquan</b>.
+          </div>
+          <div class="grid-2">
+            <a class="btn btn-blue" href="https://zalo.me/g/yo5hbzhadtomon8crasu" target="_blank" rel="noopener noreferrer">
+              📢 Group Thông Báo
+            </a>
+            <a class="btn btn-amber" href="https://zalo.me/g/zngtnyyipqgqhdmdwcy8" target="_blank" rel="noopener noreferrer">
+              ★ Group CTV
+            </a>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-dark btn-sm" onclick="copyZaloLink('https://zalo.me/g/yo5hbzhadtomon8crasu', 'Group Thông Báo')">Copy link Thông Báo</button>
+            <button class="btn btn-dark btn-sm" onclick="copyZaloLink('https://zalo.me/g/j2dixep5g6r7ajdcxnfM', 'Group CTV')">Copy link CTV</button>
+          </div>
+        </div>
+      </section>
+
       <section id="authCard" class="auth-3d stack tilt-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:11px;">
-            <span id="authAvatar" class="avatar">CV</span>
+            <span id="authAvatar" class="avatar">Ctv</span>
             <span class="auth-title-3d">⚡ Đăng nhập / Đăng ký 3D</span>
           </div>
-          <span class="auth-badge">@chivy_v1</span>
+          <span class="auth-badge">@chivy_dz</span>
         </div>
         <input id="authUser" class="input" placeholder="Tên tài khoản (vd: chivy)" autocomplete="username" oninput="syncAvatar()" />
         <input id="authPass" class="input" type="password" placeholder="Mật khẩu (>= 6 ký tự)" autocomplete="current-password" />
@@ -286,7 +335,7 @@ liên hệ 0974165214</div>
           <button class="btn btn-blue" onclick="login()">Đăng nhập</button>
           <button class="btn btn-red" onclick="registerUser()">Đăng ký</button>
         </div>
-        <div class="note-box">Liên hệ <b>Admin Chí Vỹ</b> để nạp số dư, nâng quyền CTV và lấy key nhanh.</div>
+        <div class="note-box">Liên hệ <b>Admin Chí Vỹ</b> qua Group Zalo để nạp số dư, nâng quyền CTV và lấy key nhanh.</div>
       </section>
 
       <section id="sessionCard" class="card-3d tilt-card" style="display:none;">
@@ -302,7 +351,7 @@ liên hệ 0974165214</div>
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-red btn-sm" onclick="toast('Liên hệ Admin Chí Vỹ để nạp tiền')">+ Nạp Tiền</button>
+            <a class="btn btn-red btn-sm" href="https://zalo.me/g/yo5hbzhadtomon8crasu" target="_blank" rel="noopener noreferrer">+ Nạp Tiền (Zalo)</a>
             <button id="btnEnterAdmin" class="btn btn-blue btn-sm" style="display:none;" onclick="switchView('admin')">🛡️ Quản Trị</button>
             <button class="btn btn-dark btn-sm" onclick="logout()">🚪 Đăng Xuất</button>
           </div>
@@ -311,22 +360,22 @@ liên hệ 0974165214</div>
 
       <section class="grid-2">
         <div class="stat-3d tilt-card">
-          <div class="stat-lbl">💰 SỐ DƯ KHẢ DỤNG</div>
+          <div class="stat-lbl">💰 😗SỐ DƯ KHẢ DỤNG</div>
           <div class="stat-row">
             <span id="balVal" class="stat-val c-red">0đ</span>
-            <button class="btn btn-dark btn-sm" onclick="toast('Liên hệ Admin Chí Vỹ để nạp tiền')">+ Nạp</button>
+            <a class="btn btn-dark btn-sm" href="https://zalo.me/g/yo5hbzhadtomon8crasu" target="_blank" rel="noopener noreferrer">+ Nạp</a>
           </div>
         </div>
         <div class="stat-3d tilt-card">
-          <div class="stat-lbl">🛍️ TỔNG TIỀN ĐÃ MUA</div>
+          <div class="stat-lbl">🛍️ 🧨TỔNG TIỀN ĐÃ MUA</div>
           <div class="stat-row"><span id="spentVal" class="stat-val c-amber">0đ</span></div>
         </div>
         <div class="stat-3d tilt-card">
-          <div class="stat-lbl">🔑 TỔNG KEY ĐÃ MUA</div>
+          <div class="stat-lbl">🔑 😋TỔNG KEY ĐÃ MUA</div>
           <div class="stat-row"><span id="keysBoughtVal" class="stat-val c-red">0</span></div>
         </div>
         <div class="stat-3d tilt-card">
-          <div class="stat-lbl">💳 TỔNG TIỀN ĐÃ NẠP</div>
+          <div class="stat-lbl">💳 🤑TỔNG TIỀN ĐÃ NẠP</div>
           <div class="stat-row"><span id="depVal" class="stat-val c-cyan">0đ</span></div>
         </div>
       </section>
@@ -527,6 +576,20 @@ liên hệ 0974165214</div>
     function fmt(n) { return `${Number(n || 0).toLocaleString("vi-VN")} đ`; }
     function fmtShop(n) { return `${Number(n || 0).toLocaleString("vi-VN")}đ`; }
     function canBuyCtv() { return !!(me && (me.is_ctv || me.role === "admin")); }
+
+    function toggleZaloNotice() {
+      const body = document.getElementById("zaloNoticeBody");
+      const icon = document.getElementById("zaloToggleIcon");
+      if (!body || !icon) return;
+      const isOpen = body.style.display !== "none";
+      body.style.display = isOpen ? "none" : "grid";
+      icon.textContent = isOpen ? "▼ Mở" : "▲ Đóng";
+    }
+
+    function copyZaloLink(url, label) {
+      navigator.clipboard?.writeText(url);
+      toast(`Đã copy link ${label}`);
+    }
 
     function copyAllKeys(mode) {
       const text = mode === "bought" ? lastBoughtKeys.join("\n") : myHistoryKeys.join("\n");
@@ -835,7 +898,6 @@ liên hệ 0974165214</div>
       } catch (e) { toast(e.message); }
     }
 
-    // Canvas 3D lưới + hạt trượt qua lại nét căng (HiDPI)
     (function initScene3d() {
       const canvas = document.getElementById("scene3d");
       if (!canvas) return;
@@ -865,7 +927,6 @@ liên hệ 0974165214</div>
         ctx.clearRect(0, 0, w, h);
         const sway = reduced ? 0 : Math.sin(t * 0.0009) * 34;
 
-        // Lưới phối cảnh 3D trượt qua lại
         ctx.save();
         ctx.lineWidth = 1;
         const horizon = h * 0.58;
@@ -890,7 +951,6 @@ liên hệ 0974165214</div>
         }
         ctx.restore();
 
-        // Hạt sáng 3D
         for (const d of dots) {
           if (!reduced) {
             d.x += d.vx + Math.sin(t * 0.001 + d.z * 6) * 0.00018;
